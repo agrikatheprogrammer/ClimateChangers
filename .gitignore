@@ -1,0 +1,41 @@
+# Node modules
+node_modules/
+
+# Build outputs
+dist/
+build/
+.out/
+.temp/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Public assets you don’t want to track
+/public/models/free_ocean_simulation-tiled.glb
+/public/textures/
+/public/cache/
+
+# Optional: compiled JS if using TypeScript
+*.tsbuildinfo
+
+# npm package lock
+package-lock.json
+yarn.lock
+pnpm-lock.yaml

@@ -1,0 +1,15 @@
+body {
+  margin: 0;
+}
+
+@font-face {
+  font-family: 'OceanStory';
+  src: url('/fonts/MyFont.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+.start-btn {
+  font-family: 'OceanStory', sans-serif;
+  letter-spacing: 3px;
+}

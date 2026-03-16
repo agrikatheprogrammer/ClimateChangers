@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClimateChangers</title>
+
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        font-family: sans-serif;
+      }
+
+      canvas {
+        display: block;
+      }
+
+      /* Top-left HUD */
+      #hud {
+        position: fixed;
+        top: 15px;
+        left: 15px;
+        color: white;
+        background: rgba(0,0,0,0.5);
+        padding: 10px 14px;
+        border-radius: 10px;
+        z-index: 20;
+      }
+
+      /* Bottom hint text */
+      #hint {
+        position: fixed;
+        bottom: 40px;
+        width: 100%;
+        text-align: center;
+        color: white;
+        font-size: 18px;
+        text-shadow: 0 0 10px rgba(0,0,0,0.6);
+        z-index: 20;
+      }
+
+      #information {
+        position: fixed;
+        top: 100px;
+        width: 100%;
+        text-align: center;
+        color: white;
+        font-size: 18px;
+        text-shadow: 0 0 10px rgba(0,0,0,0.6);
+        z-index: 20;
+      }
+
+      /* Dialogue overlay */
+      #dialogue {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 20, 40, 0.6);
+        z-index: 30;
+        transition: opacity 0.3s ease;
+      }
+
+      #dialogue.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* Dialogue card */
+      .dialogue-box {
+        width: 420px;
+        padding: 24px;
+        background: linear-gradient(145deg, #0f3057, #00587a);
+        color: white;
+        border-radius: 18px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        text-align: center;
+      }
+
+      .fact {
+        font-size: 16px;
+        margin-bottom: 14px;
+        line-height: 1.5;
+      }
+
+      .talk {
+        font-size: 15px;
+        opacity: 0.9;
+        margin-bottom: 18px;
+        font-style: italic;
+      }
+
+      .continue {
+        font-size: 13px;
+        opacity: 0.7;
+      }
+
+      /* On-screen controller */
+      #controller {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 25;
+        display: flex;
+        gap: 15px;
+        flex-direction: row-reverse;
+      }
+
+      .control-pad {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .d-pad {
+        display: grid;
+        grid-template-columns: repeat(3, 50px);
+        grid-template-rows: repeat(3, 50px);
+        gap: 4px;
+      }
+
+      .d-btn {
+        width: 50px;
+        height: 50px;
+        background: rgba(100, 150, 200, 0.6);
+        border: 2px solid rgba(150, 200, 255, 0.8);
+        color: white;
+        font-size: 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.1s;
+        user-select: none;
+        touch-action: none;
+      }
+
+      .d-btn:hover, .d-btn.pressed {
+        background: rgba(150, 200, 255, 0.8);
+        transform: scale(1.05);
+      }
+
+      .interact-pad {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .interact-btn {
+        width: 100px;
+        padding: 12px 16px;
+        background: rgba(100, 200, 100, 0.6);
+        border: 2px solid rgba(150, 255, 150, 0.8);
+        color: white;
+        font-size: 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.1s;
+        user-select: none;
+        touch-action: none;
+      }
+
+      .interact-btn:hover, .interact-btn.pressed {
+        background: rgba(150, 255, 150, 0.8);
+        transform: scale(1.05);
+      }
+
+      .interact-btn:disabled {
+        background: rgba(100, 100, 100, 0.6);
+        border-color: rgba(150, 150, 150, 0.6);
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+
+      .interact-btn:disabled:hover {
+        transform: none;
+      }
+    </style>
+  </head>
+
+  <body>
+
+    <!-- Top Left Counter -->
+    <div id="hud">
+      🐢 Saved: <span id="saved">0</span>
+    </div>
+
+    <div id="information">
+    </div>
+
+    <!-- Bottom Hint -->
+    <div id="hint"></div>
+
+    <!-- Dialogue Overlay -->
+    <div id="dialogue" class="hidden">
+      <div class="dialogue-box">
+        <div id="fact" class="fact"></div>
+        <div id="talk" class="talk"></div>
+        <div class="continue">Press Enter to continue</div>
+      </div>
+    </div>
+
+    <!-- On-screen Controller -->
+    <div id="controller">
+      <div class="control-pad">
+        <label style="color: white; font-size: 12px; text-align: center;">Move</label>
+        <div class="d-pad">
+          <div style="grid-column: 2; grid-row: 1;">
+            <button class="d-btn" id="btn-up">▲</button>
+          </div>
+          <div style="grid-column: 1; grid-row: 2;">
+            <button class="d-btn" id="btn-left">◀</button>
+          </div>
+          <div style="grid-column: 3; grid-row: 2;">
+            <button class="d-btn" id="btn-right">▶</button>
+          </div>
+          <div style="grid-column: 2; grid-row: 3;">
+            <button class="d-btn" id="btn-down">▼</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="interact-pad">
+        <label style="color: white; font-size: 12px; text-align: center;">Actions</label>
+        <button class="interact-btn" id="btn-save" disabled>Rescue</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
